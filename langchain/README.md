@@ -2,13 +2,13 @@
 
 `ChatLowRefusal` connects LangChain applications to the LowRefusal Chat Completions API. It supports sync and async chat, streaming, token usage metadata, and tool calling on supported models.
 
-## Install from source
+## Install
 
 ```bash
-python -m pip install ./langchain
+python -m pip install langchain-lowrefusal
 ```
 
-Run the command from the repository root. The package requires Python 3.11 or later.
+The package requires Python 3.11 or later. To install from a checkout, run `python -m pip install ./langchain` from the repository root.
 
 ## Get a key and send a request
 
