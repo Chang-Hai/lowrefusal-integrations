@@ -16,7 +16,7 @@ BASE = "http://127.0.0.1:18080/console/api"
 PROVIDER = "lowrefusal/lowrefusal/lowrefusal"
 PLUGIN = "/workspaces/current/plugin"
 PACKAGE = Path(__file__).with_name("lowrefusal-1.0.0.difypkg")
-PACKAGE_SHA256 = "f8001623b296957dd847d5e3b0ebce1f34d2b2328195c708edddc0b589584edd"
+PACKAGE_SHA256 = "ebaa14df62beafdcb78e5487ea9ca0a435cd1e771a481e147033c68541367578"
 SESSION = requests.Session()
 
 
