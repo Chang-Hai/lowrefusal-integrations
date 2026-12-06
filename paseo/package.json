@@ -1,0 +1,14 @@
+{
+  "name": "lowrefusal-paseo-usage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LowRefusal credit and request limits for the Paseo Usage panel.",
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "devDependencies": {
+    "@getpaseo/plugin": "0.19.3",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "zod": "^4.0.0"
+  }
+}

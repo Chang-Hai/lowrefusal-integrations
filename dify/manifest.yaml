@@ -1,0 +1,37 @@
+version: 1.0.0
+type: plugin
+author: lowrefusal
+name: lowrefusal
+label:
+  en_US: LowRefusal
+  zh_Hans: LowRefusal
+description:
+  en_US: Connect Dify workflows to DeepSeek and GLM through the LowRefusal API.
+  zh_Hans: 通过 LowRefusal API 在 Dify 工作流中使用 DeepSeek 和 GLM。
+icon: lowrefusal.svg
+resource:
+  memory: 268435456
+  permission:
+    model:
+      enabled: true
+      llm: true
+plugins:
+  models:
+    - provider/lowrefusal.yaml
+meta:
+  version: 0.0.1
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+  minimum_dify_version: 1.0.0
+created_at: 2026-12-07T00:00:00Z
+privacy: PRIVACY.md
+contact: support@lowrefusal.com
+repo: https://github.com/Chang-Hai/lowrefusal-integrations
+network:
+  domains:
+    - lowrefusal.com

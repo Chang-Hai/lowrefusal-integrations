@@ -1,0 +1,39 @@
+provider: lowrefusal
+label:
+  en_US: LowRefusal
+  zh_Hans: LowRefusal
+description:
+  en_US: Use your LowRefusal API credits for chat, tool calls and vision-capable models.
+  zh_Hans: 使用 LowRefusal API 额度调用对话、工具和支持图片的模型。
+icon_small:
+  en_US: lowrefusal.svg
+icon_large:
+  en_US: lowrefusal.svg
+background: "#F7F4EC"
+help:
+  title:
+    en_US: Create a LowRefusal API key
+    zh_Hans: 创建 LowRefusal API 密钥
+  url:
+    en_US: https://lowrefusal.com/dashboard/keys
+supported_model_types:
+  - llm
+configurate_methods:
+  - predefined-model
+provider_credential_schema:
+  credential_form_schemas:
+    - variable: api_key
+      label:
+        en_US: LowRefusal API key
+        zh_Hans: LowRefusal API 密钥
+      type: secret-input
+      required: true
+models:
+  llm:
+    predefined:
+      - models/llm/*.yaml
+extra:
+  python:
+    provider_source: provider/lowrefusal.py
+    model_sources:
+      - models/llm/llm.py

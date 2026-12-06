@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>LowRefusal</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; padding: 16px; font: 13px/1.5 system-ui, sans-serif; color: CanvasText; background: Canvas }
+  h1, h2 { margin: 0; font-weight: 650 }
+  h1 { font-size: 18px }
+  h2 { font-size: 14px }
+  section { border-top: 1px solid color-mix(in srgb, CanvasText 22%, Canvas); margin-top: 16px; padding-top: 14px }
+  button, input { font: inherit; color: inherit; padding: 5px 8px; border-radius: 5px; border: 1px solid GrayText; background: Canvas }
+  button { cursor: pointer }
+  button:disabled { cursor: default; opacity: .55 }
+  button:focus-visible, input:focus-visible { outline: 2px solid Highlight; outline-offset: 2px }
+  input { display: block; width: 100%; margin: 5px 0 8px }
+  .actions { display: flex; flex-wrap: wrap; gap: 7px }
+  #refresh { margin-left: auto }
+  .heading { display: flex; align-items: center; gap: 8px }
+  p { margin: 8px 0 }
+  ul { padding: 0; margin: 8px 0; list-style: none }
+  li { border-bottom: 1px solid color-mix(in srgb, CanvasText 12%, Canvas); padding: 8px 0 }
+  code { user-select: all; overflow-wrap: anywhere }
+  [data-error="true"] { color: light-dark(#a41c14, #ffa9a4) }
+</style>
+<h1>LowRefusal</h1>
+<p><code>https://lowrefusal.com/v1</code></p>
+<div class="actions">
+  <button id="guide" type="button">Setup guide</button>
+  <button id="keys" type="button">Get an API key</button>
+</div>
+<section aria-labelledby="account-title">
+  <h2 id="account-title">Account</h2>
+  <form id="account">
+    <label for="key">API key</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" required maxlength="256">
+    <div class="actions">
+      <button type="submit">Verify and save</button>
+      <button id="remove" type="button" hidden>Remove saved key</button>
+    </div>
+  </form>
+  <p id="account-status" role="status"></p>
+</section>
+<section aria-labelledby="models-title">
+  <div class="heading">
+    <h2 id="models-title">Available models</h2>
+    <button id="refresh" type="button">Refresh</button>
+  </div>
+  <p id="models-status" role="status"></p>
+  <ul id="models"></ul>
+</section>
+<script>
+  const orca = window.orca;
+  const find = id => document.getElementById(id);
+  const money = new Intl.NumberFormat("en", { style: "currency", currency: "USD", maximumFractionDigits: 4 });
+  const numbers = new Intl.NumberFormat("en");
+  const accountStatus = find("account-status");
+  const modelStatus = find("models-status");
+  const remove = find("remove");
+  const refresh = find("refresh");
+  const key = find("key");
+  const form = find("account");
+
+  function status(element, value, isError = false) {
+    element.textContent = value;
+    element.dataset.error = String(isError);
+  }
+
+  function renderAccount(state) {
+    if (typeof state.saved === "boolean") remove.hidden = !state.saved;
+    if (state.error) {
+      status(accountStatus, state.error, true);
+    } else {
+      status(accountStatus, state.saved
+        ? `Key saved · ${money.format(state.available)} available`
+        : "No key saved on this device.");
+    }
+  }
+
+  async function account(method, input) {
+    for (const el of form.elements) el.disabled = true;
+    try {
+      renderAccount(await orca.plugin.request(`lowrefusal.${method}`, input, { timeoutMs: 10000 }));
+    } catch {
+      status(accountStatus, "Orca could not reach the LowRefusal plugin.", true);
+    } finally {
+      for (const el of form.elements) el.disabled = false;
+    }
+  }
+
+  async function models() {
+    refresh.disabled = true;
+    status(modelStatus, "Loading models…");
+    try {
+      const result = await orca.plugin.request("lowrefusal.models", {}, { timeoutMs: 10000 });
+      if (result.error) {
+        status(modelStatus, result.error, true);
+        return;
+      }
+      find("models").replaceChildren(...result.models.map(model => {
+        const item = document.createElement("li");
+        const label = document.createElement("strong");
+        const id = document.createElement("code");
+        const details = document.createElement("div");
+        label.textContent = model.title;
+        id.textContent = model.id;
+        details.textContent = [
+          model.context ? `${numbers.format(model.context)} context tokens` : "",
+          model.vision ? "Image input" : "",
+        ].filter(Boolean).join(" · ");
+        item.append(label, document.createElement("br"), id, details);
+        return item;
+      }));
+      status(modelStatus, result.models.length ? "" : "No models are currently listed.");
+    } catch {
+      status(modelStatus, "Orca could not load models from the plugin.", true);
+    } finally {
+      refresh.disabled = false;
+    }
+  }
+
+  for (const [button, path] of [["guide", "/docs/clients/orca"], ["keys", "/dashboard/keys"]]) {
+    const link = find(button);
+    link.hidden = !orca.shell;
+    link.addEventListener("click", () => orca.shell.openExternal("https://lowrefusal.com" + path).catch(() => {
+      status(accountStatus, "Orca could not open the link.", true);
+    }));
+  }
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const input = { key: key.value.trim() };
+    key.value = "";
+    void account("saveKey", input);
+  });
+  remove.addEventListener("click", () => account("removeKey", {}));
+  refresh.addEventListener("click", models);
+  void account("account", {});
+  void models();
+</script>
+</html>

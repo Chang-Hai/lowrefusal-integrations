@@ -1,0 +1,10 @@
+# LowRefusal integrations
+
+First-party integrations for the LowRefusal AI inference API. Model calls use your own LowRefusal key and prepaid credits. The public MCP model catalog can be used without a key.
+
+- [Dify model provider](https://lowrefusal.com/docs/clients/dify)
+- [Orca sidebar](https://lowrefusal.com/docs/clients/orca)
+- [Paseo usage source](https://lowrefusal.com/docs/clients/paseo)
+- [Model Catalog MCP](https://lowrefusal.com/docs/mcp)
+
+Support: support@lowrefusal.com

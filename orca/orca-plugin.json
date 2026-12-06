@@ -1,0 +1,41 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "lowrefusal",
+  "name": "LowRefusal",
+  "version": "1.0.0",
+  "description": "Validate your LowRefusal key and find models from the Orca sidebar.",
+  "author": {
+    "name": "LowRefusal",
+    "url": "https://lowrefusal.com"
+  },
+  "homepage": "https://lowrefusal.com/docs/clients/orca",
+  "engines": {
+    "orca": ">=1.4.276"
+  },
+  "pluginApi": 1,
+  "main": "worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "models",
+        "title": "LowRefusal",
+        "icon": "plug",
+        "entry": "panel.html"
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "lowrefusal",
+        "url": "https://lowrefusal.com/mcp"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "secrets:own"
+    }
+  ],
+  "repository": "https://github.com/Chang-Hai/lowrefusal-integrations",
+  "license": "MIT"
+}

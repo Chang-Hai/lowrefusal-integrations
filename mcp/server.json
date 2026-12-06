@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.lowrefusal/catalog",
+  "title": "LowRefusal Model Catalog",
+  "description": "Read live LowRefusal model IDs, context limits, capabilities, and prices.",
+  "version": "1.0.0",
+  "websiteUrl": "https://lowrefusal.com/docs/mcp",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://lowrefusal.com/mcp"
+    }
+  ]
+}

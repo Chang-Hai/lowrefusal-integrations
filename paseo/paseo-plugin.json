@@ -1,0 +1,12 @@
+{
+  "id": "lowrefusal-usage",
+  "name": "LowRefusal Usage",
+  "description": "Check LowRefusal API credit and request limits in the Paseo Usage panel.",
+  "requirements": { "paseo": ">=0.11.0" },
+  "translations": {
+    "zh-CN": {
+      "name": "LowRefusal 用量",
+      "description": "在 Paseo 用量面板查看 LowRefusal 可用余额、当前并发和请求限额。"
+    }
+  }
+}
