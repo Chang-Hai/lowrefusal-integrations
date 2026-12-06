@@ -1,0 +1,24 @@
+services:
+  nginx:
+    ports: !override
+      - "127.0.0.1:18080:80"
+  plugin_daemon:
+    ports: !reset []
+    depends_on:
+      lowrefusal_fixture:
+        condition: service_started
+    environment:
+      SSL_CERT_FILE: /fixture/bundle.pem
+      REQUESTS_CA_BUNDLE: /fixture/bundle.pem
+    volumes:
+      - ${LR_QA_DIR}/tls/bundle.pem:/fixture/bundle.pem:ro
+  lowrefusal_fixture:
+    image: python:3.12-alpine
+    command: ["python", "/fixture/fixture.py"]
+    networks:
+      default:
+        aliases: [lowrefusal.com]
+    volumes:
+      - ${LR_QA_DIR}/fixture.py:/fixture/fixture.py:ro
+      - ${LR_QA_DIR}/tls/cert.pem:/fixture/cert.pem:ro
+      - ${LR_QA_DIR}/tls/key.pem:/fixture/key.pem:ro

@@ -1,0 +1,63 @@
+name: Dify CE plugin validation
+on:
+  push:
+    branches: [ci/dify-ce-validation]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      LR_QA_DIR: ${{ github.workspace }}/qa/dify
+    defaults:
+      run:
+        working-directory: upstream/docker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: langgenius/dify
+          ref: 7bef4e1b2dc21b2c694d3243425dd3fa6288f916
+          path: upstream
+          persist-credentials: false
+          sparse-checkout: |
+            docker
+            api/tests/fixtures/workflow
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare local CE and TLS fixture
+        run: |
+          mkdir "$LR_QA_DIR/tls"
+          openssl req -x509 -nodes -newkey rsa:2048 -days 1 -subj /CN=lowrefusal.com \
+            -addext subjectAltName=DNS:lowrefusal.com \
+            -keyout "$LR_QA_DIR/tls/key.pem" -out "$LR_QA_DIR/tls/cert.pem" 2>/dev/null
+          cat /etc/ssl/certs/ca-certificates.crt "$LR_QA_DIR/tls/cert.pem" >"$LR_QA_DIR/tls/bundle.pem"
+          {
+            cat .env.example
+            echo "DIFY_AGENT_LOCAL_SANDBOX_AUTH_TOKEN=$(openssl rand -hex 32)"
+            echo 'FORCE_VERIFYING_SIGNATURE=false'
+            echo 'PLUGIN_PYTHON_ENV_INIT_TIMEOUT=240'
+            echo 'CONSOLE_WEB_URL=http://127.0.0.1:18080'
+            echo 'CONSOLE_API_URL=http://127.0.0.1:18080'
+          } >.env
+          python -m pip install 'requests>=2.32,<3' 'PyYAML>=6,<7'
+          docker compose version
+          docker compose -f docker-compose.yaml -f "$LR_QA_DIR/compose.yaml" config --services
+      - name: Start Dify Community Edition 1.20.0
+        run: docker compose -f docker-compose.yaml -f "$LR_QA_DIR/compose.yaml" up -d --quiet-pull
+      - name: Install, verify credentials, and run both models in a workflow
+        run: |
+          python "$LR_QA_DIR/validate.py" ..
+          docker compose -f docker-compose.yaml -f "$LR_QA_DIR/compose.yaml" logs --no-color lowrefusal_fixture
+      - name: Inspect diagnostics on failure
+        if: failure()
+        run: |
+          docker compose -f docker-compose.yaml -f "$LR_QA_DIR/compose.yaml" ps -a
+          docker compose -f docker-compose.yaml -f "$LR_QA_DIR/compose.yaml" logs --no-color --tail=75 api worker plugin_daemon lowrefusal_fixture
+      - name: Stop isolated validation
+        if: always()
+        run: docker compose -f docker-compose.yaml -f "$LR_QA_DIR/compose.yaml" down --volumes --timeout 5
