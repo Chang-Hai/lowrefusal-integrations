@@ -7,5 +7,6 @@ First-party integrations for the LowRefusal AI inference API. Model calls use yo
 - [Orca sidebar](https://lowrefusal.com/docs/clients/orca)
 - [Paseo usage source](https://lowrefusal.com/docs/clients/paseo)
 - [Model Catalog MCP](https://lowrefusal.com/docs/mcp)
+- [LangChain chat model integration](langchain/)
 
 Support: support@lowrefusal.com
