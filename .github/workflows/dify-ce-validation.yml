@@ -1,7 +1,7 @@
 name: Dify CE plugin validation
 on:
   push:
-    branches: [ci/dify-ce-validation]
+    branches: [ci/dify-sales-tutorial]
 permissions:
   contents: read
 jobs:

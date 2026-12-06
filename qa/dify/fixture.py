@@ -35,7 +35,10 @@ class Fixture(BaseHTTPRequestHandler):
         data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         model = data.get("model")
         if model not in MODELS or not any(
-            msg["role"] == "user" and msg["content"] == PROMPT for msg in data["messages"]
+            msg["role"] == "user" and (
+                msg["content"] == PROMPT
+                or ("Weekly sales CSV" in msg["content"] and "2026-12-06,Mug,4,40.00" in msg["content"])
+            ) for msg in data["messages"]
         ):
             return self.reply(422, {"error": "Incorrect model or prompt"})
         stream = bool(data.get("stream"))

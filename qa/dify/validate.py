@@ -116,8 +116,35 @@ def run_workflows(dify_root):
         print(f"Dify CE start → LowRefusal {model} → end: {finished['outputs']['answer']}", flush=True)
 
 
+
+def run_tutorial():
+    tutorial = Path(__file__).parents[2] / "tutorials/dify-weekly-sales"
+    data = (tutorial / "sample-sales.csv").read_text().strip()
+    dsl = (tutorial / "workflow.yml").read_text()
+    imported = SESSION.post(
+        BASE + "/apps/imports", json={"mode": "yaml-content", "yaml_content": dsl},
+        timeout=(5, 90),
+    )
+    assert imported.status_code in (200, 202), imported.text
+    result = imported.json()
+    if imported.status_code == 202:
+        result = call("POST", f"/apps/imports/{result['id']}/confirm", json={}).json()
+    app_id = result["app_id"]
+    assert app_id, result
+    with call(
+        "POST", f"/apps/{app_id}/workflows/draft/run",
+        stream=True, json={"inputs": {"sales_csv": data}},
+    ) as output:
+        events = [json.loads(line[6:]) for line in output.iter_lines(decode_unicode=True)
+                  if line.startswith("data: {")]
+    final = next(event["data"] for event in events if event.get("event") == "workflow_finished")
+    assert final["status"] == "succeeded" and final["outputs"]["report"] == ANSWER, final
+    print("Dify CE imported the tutorial DSL and ran the CSV through LowRefusal", flush=True)
+
+
 if __name__ == "__main__":
     setup()
     install()
     verify_credentials()
     run_workflows(Path(sys.argv[1]))
+    run_tutorial()
