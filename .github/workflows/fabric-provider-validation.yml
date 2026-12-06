@@ -28,7 +28,7 @@ jobs:
           git apply --check ../qa/fabric-provider.patch
           git apply ../qa/fabric-provider.patch
           go test -v ./internal/plugins/ai/openai_compatible
-          go build -o "$RUNNER_TEMP/fabric" .
+          go build -o "$RUNNER_TEMP/fabric" ./cmd/fabric
           "$RUNNER_TEMP/fabric" --listvendors | tee "$RUNNER_TEMP/fabric-vendors.txt"
           grep -i 'LowRefusal' "$RUNNER_TEMP/fabric-vendors.txt"
         env:
