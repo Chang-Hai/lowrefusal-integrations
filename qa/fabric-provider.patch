@@ -1,0 +1,68 @@
+diff --git a/README.ar.md b/README.ar.md
+index a1ea2a9..7cece46 100644
+--- a/README.ar.md
++++ b/README.ar.md
+@@ -303,6 +303,7 @@ go install github.com/danielmiessler/fabric/cmd/fabric@latest
+ - API Route
+ - Apple Foundation Models (محلي، macOS 27 أو أحدث: قم بتشغيل `sudo fm license` مرة واحدة، ثم `fm serve --port 1976`؛ لا يوجد مفتاح API؛ حدده مرة واحدة في `fabric -S` لتمكينه)
+ - BF16
++- LowRefusal
+ - Cerebras
+ - cheapaimodel
+ - Cheaper Inference
+diff --git a/README.md b/README.md
+index 4fd9e99..832a8a9 100644
+--- a/README.md
++++ b/README.md
+@@ -370,6 +370,7 @@ Fabric supports a wide range of AI providers:
+ - Apple Foundation Models (local, macOS 27 or later: run `sudo fm license` once, then `fm serve --port 1976`; no API key; select it once in `fabric -S` to enable it)
+ - AtmoRouter
+ - BF16
++- LowRefusal
+ - Cerebras
+ - cheapaimodel
+ - llm.buzz
+diff --git a/README.zh.md b/README.zh.md
+index 3b96c64..653adbf 100644
+--- a/README.zh.md
++++ b/README.zh.md
+@@ -369,6 +369,7 @@ Fabric 支持广泛的 AI 供应商：
+ - API Route
+ - Apple Foundation Models（本地，macOS 27 或更高版本：运行一次 `sudo fm license`，然后运行 `fm serve --port 1976`；无需 API 密钥；在 `fabric -S` 中选择一次即可启用）
+ - BF16
++- LowRefusal
+ - Cerebras
+ - cheapaimodel
+ - Cheaper Inference
+diff --git a/internal/plugins/ai/openai_compatible/providers_config.go b/internal/plugins/ai/openai_compatible/providers_config.go
+index 4ab6ff4..f15f974 100644
+--- a/internal/plugins/ai/openai_compatible/providers_config.go
++++ b/internal/plugins/ai/openai_compatible/providers_config.go
+@@ -283,6 +283,11 @@ var ProviderMap = map[string]ProviderConfig{
+ 		BaseURL:             "https://ark.cn-beijing.volces.com/api/v3",
+ 		ImplementsResponses: false,
+ 	},
++	"LowRefusal": {
++		Name:                "LowRefusal",
++		BaseURL:             "https://lowrefusal.com/v1",
++		ImplementsResponses: false,
++	},
+ 	"BF16": {
+ 		Name:                "BF16",
+ 		BaseURL:             "https://api.bf16.ai/v1",
+diff --git a/internal/plugins/ai/openai_compatible/providers_config_test.go b/internal/plugins/ai/openai_compatible/providers_config_test.go
+index ad41d21..0ad5e7b 100644
+--- a/internal/plugins/ai/openai_compatible/providers_config_test.go
++++ b/internal/plugins/ai/openai_compatible/providers_config_test.go
+@@ -102,6 +102,11 @@ func TestCreateClient(t *testing.T) {
+ 			provider: "UncensoredLabs",
+ 			exists:   true,
+ 		},
++		{
++			name:     "Existing provider - LowRefusal",
++			provider: "LowRefusal",
++			exists:   true,
++		},
+ 		{
+ 			name:     "Existing provider - BF16",
+ 			provider: "BF16",

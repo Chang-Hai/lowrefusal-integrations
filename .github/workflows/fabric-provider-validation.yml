@@ -1,0 +1,35 @@
+name: Fabric provider validation
+on:
+  push:
+    branches: [ci/fabric-provider-validation]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: danielmiessler/Fabric
+          ref: a736c06a48141a793e734798deb1d7a05238da1a
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: upstream/go.mod
+          cache: false
+      - working-directory: upstream
+        run: |
+          git rev-parse HEAD
+          git apply --check ../qa/fabric-provider.patch
+          git apply ../qa/fabric-provider.patch
+          go test -v ./internal/plugins/ai/openai_compatible
+          go build -o "$RUNNER_TEMP/fabric" .
+          "$RUNNER_TEMP/fabric" --listvendors | tee "$RUNNER_TEMP/fabric-vendors.txt"
+          grep -i 'LowRefusal' "$RUNNER_TEMP/fabric-vendors.txt"
+        env:
+          LOWREFUSAL_API_KEY: lr-ci-placeholder
