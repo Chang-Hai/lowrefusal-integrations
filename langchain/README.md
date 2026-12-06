@@ -8,7 +8,7 @@
 python -m pip install ./langchain
 ```
 
-Run the command from the repository root. The package requires Python 3.10 or later.
+Run the command from the repository root. The package requires Python 3.11 or later.
 
 ## Get a key and send a request
 

@@ -7,7 +7,7 @@ name = "langchain-lowrefusal"
 version = "0.1.0"
 description = "LowRefusal chat models for LangChain"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 authors = [{name = "LowRefusal", email = "support@lowrefusal.com"}]
 dependencies = [
