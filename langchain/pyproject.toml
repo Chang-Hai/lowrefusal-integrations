@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-lowrefusal"
+version = "0.1.0"
+description = "LowRefusal chat models for LangChain"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "LowRefusal", email = "support@lowrefusal.com"}]
+dependencies = [
+    "langchain-core>=1,<2",
+    "langchain-openai>=1.8.7,<2",
+    "pydantic>=2.7,<3",
+]
+
+[project.optional-dependencies]
+test = ["httpx>=0.28,<1", "pytest>=8,<10"]
+
+[project.urls]
+Homepage = "https://lowrefusal.com/"
+Documentation = "https://github.com/Chang-Hai/lowrefusal-integrations/tree/main/langchain"
+Source = "https://github.com/Chang-Hai/lowrefusal-integrations"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/langchain_lowrefusal"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/LICENSE", "/README.md", "/pyproject.toml", "/src"]
