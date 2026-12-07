@@ -1,0 +1,69 @@
+name: n8n weekly sales template
+on:
+  push:
+    branches: [ci/n8n-weekly-sales]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Import the template and execute it against a local fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          qa_dir=$(mktemp -d)
+          mkdir "$qa_dir/state"
+          chmod 0777 "$qa_dir/state"
+          python3 - "$qa_dir" <<'PY'
+          import json, sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          workflow=json.loads(Path("tutorials/n8n-weekly-sales/workflow.json").read_bytes())
+          assert (Path("tutorials/n8n-weekly-sales/sample-sales.csv").read_text() ==
+                  workflow["nodes"][1]["parameters"]["assignments"]["assignments"][0]["value"])
+          workflow["id"]="LowRefusalSales01"
+          request=next(x for x in workflow["nodes"] if x["type"]=="n8n-nodes-base.httpRequest")
+          assert request["parameters"]["url"]=="https://lowrefusal.com/v1/chat/completions"
+          request["parameters"]["url"]="http://127.0.0.1:18739/v1/chat/completions"
+          request["credentials"]={"httpHeaderAuth":{"id":"LowRefusalCred01","name":"LowRefusal CI fixture"}}
+          credential={"id":"LowRefusalCred01","name":"LowRefusal CI fixture","type":"httpHeaderAuth",
+                      "data":{"name":"Authorization","value":"Bearer fixture-only"}}
+          (root/"workflow.json").write_text(json.dumps(workflow))
+          (root/"credentials.json").write_text(json.dumps([credential]))
+          PY
+          python3 -u - <<'PY' > "$qa_dir/fixture.log" 2>&1 &
+          from http.server import BaseHTTPRequestHandler, HTTPServer
+          import json
+          class Fixture(BaseHTTPRequestHandler):
+              def do_POST(self):
+                  assert self.path=="/v1/chat/completions"
+                  assert self.headers["Authorization"]=="Bearer fixture-only"
+                  req=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                  assert req["model"]=="lowrefusal/deepseek-v4.1-flash"
+                  assert json.loads(req["messages"][1]["content"])=={
+                      "revenue_usd":"122.36","units":23,"top_product":"Notebook","top_product_revenue_usd":"69.86"}
+                  out=json.dumps({"choices":[{"message":{"role":"assistant","content":"Notebook led this week."}}]}).encode()
+                  self.send_response(200)
+                  self.send_header("Content-Type","application/json")
+                  self.send_header("Content-Length",str(len(out)))
+                  self.end_headers()
+                  self.wfile.write(out)
+          HTTPServer(("127.0.0.1",18739),Fixture).serve_forever()
+          PY
+          fixture=$!
+          trap 'kill "$fixture" 2>/dev/null || true' EXIT
+          run_n8n() {
+            docker run --rm --network host -e N8N_DIAGNOSTICS_ENABLED=false               -e N8N_VERSION_NOTIFICATIONS_ENABLED=false -e N8N_SSRF_ALLOWED_HOSTNAMES=127.0.0.1               -v "$qa_dir:/qa" -v "$qa_dir/state:/home/node/.n8n"               docker.n8n.io/n8nio/n8n:3.4.5 "$@"
+          }
+          chmod 0755 "$qa_dir"
+          run_n8n import:credentials --input=/qa/credentials.json
+          run_n8n import:workflow --input=/qa/workflow.json
+          run_n8n execute --id=LowRefusalSales01 | tee "$qa_dir/result.log"
+          grep -F 'Notebook led this week.' "$qa_dir/result.log"
+          grep -F 'Weekly sales revenue: $122.36' "$qa_dir/result.log"
+          grep -F 'POST /v1/chat/completions HTTP/1.1" 200' "$qa_dir/fixture.log"
