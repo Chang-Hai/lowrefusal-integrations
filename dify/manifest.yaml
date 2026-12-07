@@ -2,6 +2,8 @@ version: 1.0.0
 type: plugin
 author: lowrefusal
 name: lowrefusal
+tags:
+  - llm
 label:
   en_US: LowRefusal
   zh_Hans: LowRefusal
